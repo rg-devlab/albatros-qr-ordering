@@ -73,4 +73,4 @@ See `docs/TEST-RESULTS.md` for the latest run.
 - `docs/LIMITATIONS.md` – known limitations, production requirements, estimated monthly cost
 - `docs/PRESENTATION-RO.md` – 5-minute presentation script (Romanian)
 
-License: MIT (demo project).
+Repository: https://github.com/rg-devlab/albatros-qr-ordering · License: MIT (demo project).

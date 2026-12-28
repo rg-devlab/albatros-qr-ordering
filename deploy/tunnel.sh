@@ -3,7 +3,8 @@
 # The current public URL is written to data/public_url.txt so it can be read by scripts/docs.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-CF="${CLOUDFLARED_BIN:-/opt/apps/fishing-ai/.tools/cloudflared}"
+[[ -f "$ROOT/data/tunnel.env" ]] && source "$ROOT/data/tunnel.env"   # optional: CLOUDFLARED_BIN=/path/to/cloudflared
+CF="${CLOUDFLARED_BIN:-cloudflared}"
 TARGET="${TUNNEL_TARGET:-http://127.0.0.1:4100}"
 exec "$CF" tunnel --no-autoupdate --url "$TARGET" --protocol http2 2>&1 | while IFS= read -r line; do
   printf '%s\n' "$line"

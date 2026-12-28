@@ -17,7 +17,8 @@ _Last updated: 2026-12-28_
 | Automated tests: 23 API integration tests + 3 Playwright e2e flows | done, all passing |
 | Deployment: PM2 (Postgres + API + HTTPS tunnel), backups, health checks, logs | done |
 | Docker Compose + Dockerfile + nginx snippet | done (documented alternative; Docker not usable by the deploy user on this VPS) |
-| Dedicated subdomain on the existing domain | **blocked** – needs root (nginx/certbot) + DNS record; see docs/DEPLOYMENT.md |
+| Dedicated subdomain `albatros.twitch-extensions.com` | **waiting for owner** – DNS A record (GoDaddy) + `sudo bash deploy/install-nginx.sh`; everything else is prepared |
+| Public repository | done – https://github.com/rg-devlab/albatros-qr-ordering (deploy key per repo) |
 
 ## Live URLs (current)
 
@@ -46,7 +47,7 @@ Credentials: `data/credentials.json` on the server (chmod 600, not in git).
 
 ## Next steps
 
-1. Owner: create DNS `albatros.<domain>` + nginx vhost + certbot (root) – then set `PUBLIC_URL`, drop the tunnel.
+1. Owner: GoDaddy A record `albatros` → server IP, then `sudo bash deploy/install-nginx.sh` (sets `PUBLIC_URL`, drops the tunnel).
 2. Optional: real PSP integration (Stripe / Netopia) behind the existing provider interface; webhooks.
 3. Optional: physical-presence verification (rotating QR / geofence / table PIN) – see docs/LIMITATIONS.md.
 4. Optional: product photos (licensed) instead of generated SVG illustrations.

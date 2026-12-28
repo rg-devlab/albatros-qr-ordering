@@ -30,13 +30,16 @@ crontab; restore with `deploy/restore.sh <dump>`. Logs in `data/logs/` (PM2 logr
 
 Nothing is exposed publicly except the tunnel: Postgres and the API listen on 127.0.0.1 only.
 
-## Moving to a dedicated subdomain (needs root)
+## Moving to the dedicated subdomain `albatros.twitch-extensions.com` (needs root)
 
-1. DNS: `A albatros.<domain> → <server IP>`.
-2. `sudo cp deploy/nginx-albatros.conf /etc/nginx/sites-available/albatros` (edit `server_name`),
-   `sudo ln -s ../sites-available/albatros /etc/nginx/sites-enabled/`, `sudo nginx -t && sudo systemctl reload nginx`.
-3. `sudo certbot --nginx -d albatros.<domain>`.
-4. `PUBLIC_URL=https://albatros.<domain>` in `apps/api/.env`, `pm2 restart albatros-api`, `pm2 delete albatros-tunnel && pm2 save`.
+1. DNS (GoDaddy): add an **A record** `albatros` → the server's IP (same IP as `api.`, `app.`, `ebs.`). Wait until `dig +short albatros.twitch-extensions.com` returns it.
+2. As root, in the project directory: `sudo bash deploy/install-nginx.sh`.
+   It installs `deploy/nginx-albatros.conf`, runs certbot (HTTP→HTTPS redirect), sets `PUBLIC_URL` in `apps/api/.env`,
+   restarts the API and removes the `albatros-tunnel` PM2 process.
+3. Check `https://albatros.twitch-extensions.com/demo` – the QR codes now point to the permanent URL.
+
+Manual equivalent: copy the conf to `/etc/nginx/sites-available/albatros`, symlink into `sites-enabled`, `nginx -t && systemctl reload nginx`,
+`certbot --nginx -d albatros.twitch-extensions.com`, then `PUBLIC_URL=https://albatros.twitch-extensions.com` in `apps/api/.env`, `pm2 restart albatros-api`, `pm2 delete albatros-tunnel && pm2 save`.
 
 The QR codes on `/demo` and the PDF labels immediately use the new URL (the API derives it from
 `PUBLIC_URL` or the forwarded host).
