@@ -1,0 +1,54 @@
+# Reference deployment (preferred when Docker is available to the deploying user).
+# On the current shared VPS the app runs under PM2 instead — see docs/DEPLOYMENT.md.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: albatros
+      POSTGRES_USER: albatros
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # not published: reachable only from the app container
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U albatros -d albatros"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://albatros:${POSTGRES_PASSWORD}@db:5432/albatros
+      JWT_SECRET: ${JWT_SECRET:?set in .env}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+      DEMO_MODE: ${DEMO_MODE:-true}
+      TRUST_PROXY: "true"
+      PLATFORM_ADMIN_PASSWORD: ${PLATFORM_ADMIN_PASSWORD:-}
+    volumes:
+      - uploads:/data/uploads
+    ports:
+      - "127.0.0.1:4100:4100"   # only the reverse proxy on the host talks to it
+
+  # one-off: docker compose run --rm seed
+  seed:
+    build: .
+    profiles: ["tools"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://albatros:${POSTGRES_PASSWORD}@db:5432/albatros
+      JWT_SECRET: ${JWT_SECRET:?set in .env}
+    volumes:
+      - uploads:/data/uploads
+    command: ["node", "-e", "require('child_process').execSync('npx prisma migrate deploy && npx tsx src/seed/run.ts --force', {stdio:'inherit'})"]
+
+volumes:
+  pgdata:
+  uploads:
