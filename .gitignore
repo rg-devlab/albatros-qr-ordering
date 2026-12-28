@@ -9,3 +9,5 @@ e2e/test-results/
 e2e/playwright-report/
 .pnpm-store/
 coverage/
+e2e-report/
+e2e-results/
