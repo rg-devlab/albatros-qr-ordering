@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+
+  --color-navy-950: #061427;
+  --color-navy-900: #0B2545;
+  --color-navy-800: #13335C;
+  --color-navy-700: #1D4377;
+  --color-navy-600: #2A5A96;
+  --color-navy-100: #DCE6F3;
+  --color-navy-50: #EEF3FA;
+
+  --color-sea-700: #0E7F78;
+  --color-sea-600: #13A89E;
+  --color-sea-500: #1FC2B6;
+  --color-sea-100: #D4F3F0;
+  --color-sea-50: #ECFAF8;
+
+  --color-sand-900: #6B5230;
+  --color-sand-500: #D9BF93;
+  --color-sand-300: #E8D8BD;
+  --color-sand-200: #F3E9D8;
+  --color-sand-100: #F9F4EA;
+  --color-sand-50: #FCFAF5;
+
+  --color-coral-600: #D9573F;
+  --color-coral-500: #F0745B;
+  --color-coral-100: #FBE3DD;
+  --color-sun-500: #F3C56B;
+  --color-sun-100: #FDF3DC;
+
+  --shadow-card: 0 1px 2px rgb(11 37 69 / 0.06), 0 8px 24px -12px rgb(11 37 69 / 0.18);
+  --shadow-float: 0 12px 40px -12px rgb(11 37 69 / 0.35);
+  --radius-xl2: 1.25rem;
+}
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body { font-family: var(--font-sans); }
+  h1, h2, h3, .font-display { font-family: var(--font-display); }
+  button, [role="button"] { touch-action: manipulation; }
+  ::selection { background: var(--color-sea-100); }
+  .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0.75rem); }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+  @keyframes pop { 0% { transform: scale(.96); opacity: 0 } 100% { transform: scale(1); opacity: 1 } }
+  .animate-pop { animation: pop .18s ease-out }
+  @keyframes slideup { from { transform: translateY(24px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
+  .animate-slideup { animation: slideup .22s cubic-bezier(.2,.8,.2,1) }
+  @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgb(19 168 158 / .5) } 100% { box-shadow: 0 0 0 14px rgb(19 168 158 / 0) } }
+  .pulse-ring { animation: pulse-ring 1.4s ease-out infinite }
+}

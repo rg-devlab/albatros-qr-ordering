@@ -1,0 +1,20 @@
+{
+  "name": "albatros",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@12.31.0",
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter ./apps/* dev",
+    "build": "pnpm --filter @albatros/shared build && pnpm --filter @albatros/api build && pnpm --filter @albatros/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @albatros/api test",
+    "test:e2e": "playwright test -c e2e/playwright.config.ts",
+    "db:migrate": "pnpm --filter @albatros/api db:migrate",
+    "db:seed": "pnpm --filter @albatros/api db:seed",
+    "start": "node apps/api/dist/server.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "typescript": "^5.7.0"
+  }
+}
