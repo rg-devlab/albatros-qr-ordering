@@ -13,11 +13,11 @@ export async function tenantOverview(tenantId: string) {
     prisma.order.findMany({ where: { tenantId, placedAt: { gte: todayStart } }, select: { status: true, totalBani: true, refundedBani: true, paymentStatus: true, paymentMethod: true, isSeed: true, zoneKind: true } }),
     prisma.order.count({ where: { tenantId, status: { in: ['PLACED', 'CONFIRMED', 'PREPARING', 'READY', 'DELIVERING'] } } }),
     prisma.$queryRaw<{ hour: number; sales: bigint; orders: bigint }[]>`
-      SELECT EXTRACT(HOUR FROM ("placedAt" AT TIME ZONE ${TZ}))::int AS hour, COALESCE(SUM("totalBani" - "refundedBani"),0)::bigint AS sales, COUNT(*)::bigint AS orders
+      SELECT EXTRACT(HOUR FROM (("placedAt" AT TIME ZONE 'UTC') AT TIME ZONE ${TZ}))::int AS hour, COALESCE(SUM("totalBani" - "refundedBani"),0)::bigint AS sales, COUNT(*)::bigint AS orders
       FROM "Order" WHERE "tenantId" = ${tenantId} AND "status" = 'DELIVERED' AND "placedAt" >= ${d30}
       GROUP BY 1 ORDER BY 1`,
     prisma.$queryRaw<{ day: string; sales: bigint; orders: bigint; seed: boolean }[]>`
-      SELECT to_char("placedAt" AT TIME ZONE ${TZ}, 'YYYY-MM-DD') AS day, COALESCE(SUM("totalBani" - "refundedBani"),0)::bigint AS sales, COUNT(*)::bigint AS orders, "isSeed" AS seed
+      SELECT to_char(("placedAt" AT TIME ZONE 'UTC') AT TIME ZONE ${TZ}, 'YYYY-MM-DD') AS day, COALESCE(SUM("totalBani" - "refundedBani"),0)::bigint AS sales, COUNT(*)::bigint AS orders, "isSeed" AS seed
       FROM "Order" WHERE "tenantId" = ${tenantId} AND "status" = 'DELIVERED' AND "placedAt" >= ${d30}
       GROUP BY 1, 4 ORDER BY 1`,
     prisma.$queryRaw<{ zone: string; kind: string; sales: bigint; orders: bigint }[]>`
@@ -80,7 +80,7 @@ export async function platformOverview() {
            COALESCE(SUM("baseAmountBani") FILTER (WHERE eligible),0)::bigint AS gmv, COALESCE(SUM("commissionBani"),0)::bigint AS commission
     FROM "CommissionRecord" GROUP BY 1, 2 ORDER BY 2 DESC`;
   const extra = await prisma.$queryRaw<{ tenantId: string; month: string; cancelled: bigint; refunded: bigint; delivered: bigint }[]>`
-    SELECT "tenantId", to_char(COALESCE("deliveredAt","cancelledAt","placedAt") AT TIME ZONE ${TZ}, 'YYYY-MM') AS month,
+    SELECT "tenantId", to_char((COALESCE("deliveredAt","cancelledAt","placedAt") AT TIME ZONE 'UTC') AT TIME ZONE ${TZ}, 'YYYY-MM') AS month,
            COUNT(*) FILTER (WHERE status = 'CANCELLED')::bigint AS cancelled,
            COALESCE(SUM("refundedBani"),0)::bigint AS refunded,
            COUNT(*) FILTER (WHERE status = 'DELIVERED')::bigint AS delivered

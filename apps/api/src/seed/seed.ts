@@ -6,7 +6,7 @@ import { commissionFor } from '@albatros/shared';
 import { hashPassword } from '../lib/auth.js';
 import { secureToken } from '../lib/ids.js';
 import { apiRoot } from '../config.js';
-import { localParts } from '../lib/time.js';
+import { localParts, localToUtc } from '../lib/time.js';
 import { CATEGORIES, DEMO_STAFF, PLATFORM_ADMIN, PRODUCTS } from './data.js';
 
 /* deterministic PRNG so the historical statistics look the same after every reset */
@@ -151,9 +151,8 @@ export async function seedDemoTenant(prisma: PrismaClient, opts: { historyDays?:
       const beach = rnd() < 0.45;
       const hour = beach ? 10 + Math.floor(rnd() * 9) : rnd() < 0.45 ? 12 + Math.floor(rnd() * 3) : 18 + Math.floor(rnd() * 5);
       const minute = Math.floor(rnd() * 60);
-      const base = new Date(dayStart); // local date of dayStart
-      const { date } = localParts(base);
-      const placedAt = new Date(`${date}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00+0${localParts(base).hour - new Date(base).getUTCHours() === 3 || (new Date(base).getUTCHours() + 3) % 24 === localParts(base).hour ? 3 : 2}:00`);
+      const { date } = localParts(dayStart);
+      const placedAt = localToUtc(date, hour, minute);
       if (d === 0 && (placedAt > now || hour >= todayParts.hour)) continue; // only earlier-today history
       const zone = beach ? zBeach : rnd() < 0.15 ? zVip : rnd() < 0.35 ? zTer : zRest;
       const locs = locations.filter((l) => l.zoneId === zone.id);

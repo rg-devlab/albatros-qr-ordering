@@ -29,3 +29,15 @@ export function startOfLocalDay(d: Date): Date {
 export function monthKey(d: Date): string {
   return localParts(d).date.slice(0, 7);
 }
+
+/** UTC instant for a wall-clock time (hour:minute) on a local (Europe/Bucharest) calendar date `YYYY-MM-DD`. */
+export function localToUtc(date: string, hour: number, minute: number): Date {
+  const hh = String(hour).padStart(2, '0');
+  const mm = String(minute).padStart(2, '0');
+  for (const off of ['+02:00', '+03:00']) {
+    const candidate = new Date(`${date}T${hh}:${mm}:00${off}`);
+    const p = localParts(candidate);
+    if (p.date === date && p.hour === hour) return candidate;
+  }
+  return new Date(`${date}T${hh}:${mm}:00+02:00`);
+}

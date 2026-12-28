@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
@@ -6,6 +6,8 @@ import { z } from 'zod';
 const here = path.dirname(fileURLToPath(import.meta.url));
 // src/ in dev (tsx) or dist/ (esbuild bundle); both are directly under apps/api
 export const apiRoot = path.resolve(here, '..');
+// .env next to the api package (works from any cwd); real env vars always win
+dotenv.config({ path: path.resolve(apiRoot, '.env') });
 
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
